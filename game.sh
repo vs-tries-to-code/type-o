@@ -1,7 +1,7 @@
 #!/bin/bash
 welcome_game(){
     clear
-    figlet Totally Your Type
+    figlet -c Type-O
     echo Press i for instructions 
     echo Press f to play 
     echo Press e to exit
@@ -12,6 +12,21 @@ show_menu(){
     echo 2. Medium
     echo 3. Hard
     echo Press any other key to go back
+    read mode
+    case $mode in 
+        1)
+            easy_mode
+            ;;
+        2)
+            medium_mode
+            ;;
+        3)
+            hard_mode
+            ;;
+        *)
+            ;;
+    
+    esac
 }
 
 show_instructions(){
@@ -19,7 +34,7 @@ show_instructions(){
   figlet Instructions
   cat << EOF
 
-Welcome to "Totally Your Type"!
+Welcome to "Type-O"!
 
 OBJECTIVE
 ---------
@@ -46,14 +61,25 @@ read
 }
 
 main(){
-    welcome_game
-    read next
-    if [ "$next" = "e" ]; then 
-        exit 
-    elif [ "$next" = "i" ]; then
-        show_instructions
-    else
+    while true
+    do
+   
         welcome_game
-    fi
+        read next
+        case $next in 
+            e) 
+                exit
+                ;;
+            i) 
+                show_instructions
+                ;;
+            f)  
+                show_menu
+                ;;
+            *)
+                welcome_game
+                ;;       
+        esac
+    done
 }
 main
