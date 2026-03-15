@@ -2,162 +2,99 @@
 welcome_game(){
     clear
     figlet -c Type-O
-    echo Press i for instructions 
-    echo Press f to play 
-    echo Press e to exit
+    echo "Press i for instructions"
+    echo "Press f to play"
+    echo "Press e to exit"
 }
-easy_mode(){
-    clear 
-    score=0
-    lives=5
+
+draw_header(){
+    local score=$1
+    local lives=$2
+
+    tput cup 0 0; tput el; echo "Score : $score"
+    tput cup 1 0; tput el; echo "Lives : $lives"
+    tput cup 2 0; tput el; echo "-----------------"
+}
+
+play_mode(){
+    local wordfile=$1
+    local timeout=$2
+    local lives=$3
+
+    local score=0
+    local flag=0
+    local rows cols len r c word input
+
     rows=$(tput lines)
     cols=$(tput cols)
 
-    mapfile -t words < <(shuf easy.txt)
+    mapfile -t words < <(shuf "$wordfile")
 
-    echo "Score : $score"
-    echo "Lives : $lives"
-    echo "-----------------"
-    len=${#word}
-    flag=0
+    clear
+    draw_header "$score" "$lives"
+
     for word in "${words[@]}"
-    do 
-        if [ lives -le 0 ]; then
-            ((flag=1))
+    do
+        if [ "$lives" -le 0 ]; then
+            flag=1
             break
         fi
 
-        r=((RANDOM % (rows-6) + 5))
-        c=((RANDOM % (cols-len)))
+        len=${#word}
+        r=$((RANDOM % (rows - 6) + 5))
+        c=$((RANDOM % (cols - len)))
 
-        tput cup $r $c
-        echo "$word"
+        tput cup $r 0; tput el
+        tput cup $r $c; echo "$word"
 
-        tput cup $(rows-2) $0
-        read -t 7 -p "Enter Word: " input
+        tput cup $((rows - 2)) 0; tput el
+        tput cnorm
+        read -t "$timeout" -p "Enter Word: " input
+
+        tput cup $((rows - 2)) 0; tput el
 
         if [ "$input" == "$word" ]; then
             ((score++))
         else
             ((lives--))
         fi
-    
-    figlet "GAME OVER"
-    if [ $flag == 1 ]; then
-        echo "YOU LOST, BETTER LUCK NEXT TIME"
-        echo "SCORE : $score"
-    else 
-        echo "YOU WIN!"
-        echo "SCORE : $score"
-    fi
-    echo "Press enter to return to main menu"
-    
+
+        draw_header "$score" "$lives"
+    done
+
+    tput cnorm
+    game_over "$flag" "$score"
 }
 
-medium_mode(){
-    clear 
-    score=0
-    lives=3
-    rows=$(tput lines)
-    cols=$(tput cols)
+easy_mode()   { play_mode "easy.txt"   8 5; }
+medium_mode() { play_mode "medium.txt" 6 3; }
+hard_mode()   { play_mode "hard.txt"   5 2; }
 
-    mapfile -t words < <(shuf medium.txt)
 
-    echo "Score : $score"
-    echo "Lives : $lives"
-    echo "-----------------"
-    len=${#word}
-    flag=0
-    for word in "${words[@]}"
-    do 
-        if [ lives -le 0 ]; then
-            ((flag=1))
-            break
-        fi
+game_over(){
+    local flag=$1
+    local score=$2
 
-        r=((RANDOM % (rows-6) + 5))
-        c=((RANDOM % (cols-len)))
-
-        tput cup $r $c
-        echo "$word"
-
-        tput cup $(rows-2) $0
-        read -t 5 -p "Enter Word: " input
-
-        if [ "$input" == "$word" ]; then
-            ((score++))
-        else
-            ((lives--))
-        fi
-    
+    clear
     figlet "GAME OVER"
-    if [ $flag == 1 ]; then
+    if [ "$flag" -eq 1 ]; then
         echo "YOU LOST, BETTER LUCK NEXT TIME"
-        echo "SCORE : $score"
-    else 
+    else
         echo "YOU WIN!"
-        echo "SCORE : $score"
     fi
+    echo "SCORE : $score"
     echo "Press enter to return to main menu"
-    
-}
-
-hard_mode(){
-    clear 
-    score=0
-    lives=5
-    rows=$(tput lines)
-    cols=$(tput cols)
-
-    mapfile -t words < <(shuf hard.txt)
-
-    echo "Score : $score"
-    echo "Lives : $lives"
-    echo "-----------------"
-    len=${#word}
-    flag=0
-    for word in "${words[@]}"
-    do 
-        if [ lives -le 0 ]; then
-            ((flag=1))
-            break
-        fi
-
-        r=((RANDOM % (rows-6) + 5))
-        c=((RANDOM % (cols-len)))
-
-        tput cup $r $c
-        echo "$word"
-
-        tput cup $(rows-2) $0
-        read -t 3 -p "Enter Word: " input
-
-        if [ "$input" == "$word" ]; then
-            ((score++))
-        else
-            ((lives--))
-        fi
-    
-    figlet "GAME OVER"
-    if [ $flag == 1 ]; then
-        echo "YOU LOST, BETTER LUCK NEXT TIME"
-        echo "SCORE : $score"
-    else 
-        echo "YOU WIN!"
-        echo "SCORE : $score"
-    fi
-    echo "Press enter to return to main menu"
-    
+    read
 }
 
 show_menu(){
-    echo Choose difficulty level by pressing the corresponding number 
-    echo 1. Easy
-    echo 2. Medium
-    echo 3. Hard
-    echo Press any other key to go back
+    echo "Choose difficulty level by pressing the corresponding number"
+    echo "1. Easy"
+    echo "2. Medium"
+    echo "3. Hard"
+    echo "Press any other key to go back"
     read mode
-    case $mode in 
+    case $mode in
         1)
             easy_mode
             ;;
@@ -169,60 +106,64 @@ show_menu(){
             ;;
         *)
             ;;
-    
     esac
 }
 
 show_instructions(){
-  clear
-  figlet Instructions
-  cat << EOF
+    clear
+    figlet Instructions
+    cat << EOF
 
 Welcome to "Type-O"!
 
 OBJECTIVE
 ---------
-Type the falling letters before they reach the bottom of the screen.
+Type the word that appears within the time and prevent losing lives
 
 GAMEPLAY
 --------
-1. A letter will appear at the top of the screen.
-2. The letter will slowly fall downward.
-3. Type the correct letter before it reaches the bottom.
+1. A word will appear on the screen.
+2. Type the word with correct spelling before the next word appears
+3. If you didn't type the word within the time limit, the next word would appear and you will lose a life
 
 LIVES
 -----
-Easy   → 5 lives
-Medium → 3 lives
-Hard   → 2 lives
+Easy   -> 5 lives
+Medium -> 3 lives
+Hard   -> 2 lives
+
+TIME LIMIT
+-----
+Easy   -> 7 seconds
+Medium -> 5 seconds
+Hard   -> 3 seconds
 
 GAME OVER
 ---------
 The game ends when all your lives are lost.
 EOF
 
-read 
+    read
 }
 
 main(){
     while true
     do
-   
         welcome_game
         read next
-        case $next in 
-            e) 
+        case $next in
+            e)
                 exit
                 ;;
-            i) 
+            i)
                 show_instructions
                 ;;
-            f)  
+            f)
                 show_menu
                 ;;
             *)
                 welcome_game
-                ;;       
+                ;;
         esac
     done
 }
