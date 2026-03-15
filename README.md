@@ -1,5 +1,5 @@
-#Type-O 
-A typing game built using bash 
+<h1>Type-O</h1>
+<h2>A typing game built using bash</h2>
 
 <h2>How to Play</h2>
 <ul>
