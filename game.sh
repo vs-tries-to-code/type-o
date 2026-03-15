@@ -6,6 +6,150 @@ welcome_game(){
     echo Press f to play 
     echo Press e to exit
 }
+easy_mode(){
+    clear 
+    score=0
+    lives=5
+    rows=$(tput lines)
+    cols=$(tput cols)
+
+    mapfile -t words < <(shuf easy.txt)
+
+    echo "Score : $score"
+    echo "Lives : $lives"
+    echo "-----------------"
+    len=${#word}
+    flag=0
+    for word in "${words[@]}"
+    do 
+        if [ lives -le 0 ]; then
+            ((flag=1))
+            break
+        fi
+
+        r=((RANDOM % (rows-6) + 5))
+        c=((RANDOM % (cols-len)))
+
+        tput cup $r $c
+        echo "$word"
+
+        tput cup $(rows-2) $0
+        read -t 7 -p "Enter Word: " input
+
+        if [ "$input" == "$word" ]; then
+            ((score++))
+        else
+            ((lives--))
+        fi
+    
+    figlet "GAME OVER"
+    if [ $flag == 1 ]; then
+        echo "YOU LOST, BETTER LUCK NEXT TIME"
+        echo "SCORE : $score"
+    else 
+        echo "YOU WIN!"
+        echo "SCORE : $score"
+    fi
+    echo "Press enter to return to main menu"
+    
+}
+
+medium_mode(){
+    clear 
+    score=0
+    lives=3
+    rows=$(tput lines)
+    cols=$(tput cols)
+
+    mapfile -t words < <(shuf medium.txt)
+
+    echo "Score : $score"
+    echo "Lives : $lives"
+    echo "-----------------"
+    len=${#word}
+    flag=0
+    for word in "${words[@]}"
+    do 
+        if [ lives -le 0 ]; then
+            ((flag=1))
+            break
+        fi
+
+        r=((RANDOM % (rows-6) + 5))
+        c=((RANDOM % (cols-len)))
+
+        tput cup $r $c
+        echo "$word"
+
+        tput cup $(rows-2) $0
+        read -t 5 -p "Enter Word: " input
+
+        if [ "$input" == "$word" ]; then
+            ((score++))
+        else
+            ((lives--))
+        fi
+    
+    figlet "GAME OVER"
+    if [ $flag == 1 ]; then
+        echo "YOU LOST, BETTER LUCK NEXT TIME"
+        echo "SCORE : $score"
+    else 
+        echo "YOU WIN!"
+        echo "SCORE : $score"
+    fi
+    echo "Press enter to return to main menu"
+    
+}
+
+hard_mode(){
+    clear 
+    score=0
+    lives=5
+    rows=$(tput lines)
+    cols=$(tput cols)
+
+    mapfile -t words < <(shuf hard.txt)
+
+    echo "Score : $score"
+    echo "Lives : $lives"
+    echo "-----------------"
+    len=${#word}
+    flag=0
+    for word in "${words[@]}"
+    do 
+        if [ lives -le 0 ]; then
+            ((flag=1))
+            break
+        fi
+
+        r=((RANDOM % (rows-6) + 5))
+        c=((RANDOM % (cols-len)))
+
+        tput cup $r $c
+        echo "$word"
+
+        tput cup $(rows-2) $0
+        read -t 3 -p "Enter Word: " input
+
+        if [ "$input" == "$word" ]; then
+            ((score++))
+        else
+            ((lives--))
+        fi
+    
+    figlet "GAME OVER"
+    if [ $flag == 1 ]; then
+        echo "YOU LOST, BETTER LUCK NEXT TIME"
+        echo "SCORE : $score"
+    else 
+        echo "YOU WIN!"
+        echo "SCORE : $score"
+    fi
+    echo "Press enter to return to main menu"
+    
+}
+
 show_menu(){
     echo Choose difficulty level by pressing the corresponding number 
     echo 1. Easy
